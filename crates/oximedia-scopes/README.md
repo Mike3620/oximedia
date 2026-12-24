@@ -61,6 +61,9 @@ let image = scopes.render(&waveform)?;
 - `ScopeConfig` — Display size, graticule, labels, anti-aliasing, gamut colorspace, `color_matrix` (BT.601 default)
 - `ColorMatrix` — BT.601 / BT.709 / BT.2020 conversion selection
 - `analyze_colorist_qc` / `ColoristQcSummary` — Machine-readable colorist QC telemetry
+- `analyze_scope_measurements` / `ScopeMeasurementReport` — Reliability-aware measurements (`Measured::Unknown` when a value is not trustworthy)
+- `compare_scope_measurements` — Shot-match deltas between two measurement reports
+- `import_hardware_measurements` — Hardware import extension point; built-in Leader/Tektronix formats are refused until a public schema exists
 - `ScopeType` — WaveformLuma, WaveformRgbParade, WaveformRgbOverlay, WaveformYcbcr, Vectorscope, HistogramRgb, HistogramLuma, ParadeRgb, ParadeYcbcr, FalseColor, CieDiagram, FocusAssist, HdrWaveform
 - `ScopeData` — Rendered scope pixel data (RGBA)
 - `WaveformMode` / `VectorscopeMode` / `HistogramMode` — Display mode variants

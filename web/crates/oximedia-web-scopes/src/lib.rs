@@ -722,10 +722,20 @@ impl ScopeQcSummary {
     }
 
     /// Mean skin-hue deviation from the Cb/Cr I-line (~132.5° for BT.601).
+    ///
+    /// Returns `0.0` when no skin samples were found. Check
+    /// [`Self::skin_reliable`] before using this value.
     #[wasm_bindgen(getter)]
     #[must_use]
     pub fn skin_hue_deviation(&self) -> f32 {
         self.inner.skin_hue_deviation
+    }
+
+    /// Whether [`Self::skin_hue_deviation`] is backed by enough skin samples.
+    #[wasm_bindgen(getter)]
+    #[must_use]
+    pub fn skin_reliable(&self) -> bool {
+        self.inner.skin_reliable
     }
 }
 

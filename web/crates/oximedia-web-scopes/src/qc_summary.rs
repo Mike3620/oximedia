@@ -63,9 +63,14 @@ pub struct QcSummary {
     /// Fraction of mid-luma pixels classified as skin hue.
     pub skin_fraction: f32,
     /// Mean hue deviation from the matrix I-line among skin pixels.
+    ///
+    /// This value is `0.0` when [`Self::skin_sample_count`] is 0. Check
+    /// [`Self::skin_reliable`] before treating it as a real alignment.
     pub skin_hue_deviation: f32,
     /// Mid-luma skin sample count.
     pub skin_sample_count: u32,
+    /// `true` when enough skin samples exist to trust [`Self::skin_hue_deviation`].
+    pub skin_reliable: bool,
 }
 
 /// Computes [`QcSummary`] for a tightly packed RGBA8 frame.
@@ -217,6 +222,7 @@ pub fn analyze(
             (skin_dev / skin_n as f64) as f32
         },
         skin_sample_count: skin_n as u32,
+        skin_reliable: skin_n >= 16,
     })
 }
 
@@ -339,9 +345,12 @@ mod tests {
     fn warm_skin_is_accepted_and_slate_blue_is_rejected() {
         let skin = analyze(&solid(224, 172, 138), 4, 4, YcbcrMatrix::Bt601, true).expect("qc");
         assert!(skin.skin_sample_count > 0);
+        assert!(skin.skin_reliable);
         assert!(skin.skin_hue_deviation < 5.0);
 
         let slate = analyze(&solid(80, 92, 128), 4, 4, YcbcrMatrix::Bt601, true).expect("qc");
         assert_eq!(slate.skin_sample_count, 0);
+        assert!(!slate.skin_reliable);
+        assert_eq!(slate.skin_hue_deviation, 0.0);
     }
 }
