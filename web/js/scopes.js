@@ -368,6 +368,7 @@ export class Scopes {
         skinFraction: q.skin_fraction,
         skinHueDeviation: q.skin_hue_deviation,
         skinSampleCount: q.skin_sample_count,
+        skinReliable: q.skin_reliable,
       };
     } finally {
       q.free();

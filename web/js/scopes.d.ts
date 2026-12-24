@@ -160,6 +160,8 @@ export interface ScopeQcSummary {
   skinFraction: number;
   skinHueDeviation: number;
   skinSampleCount: number;
+  /** `true` when `skinHueDeviation` is backed by enough skin samples. */
+  skinReliable: boolean;
 }
 
 export default Scopes;

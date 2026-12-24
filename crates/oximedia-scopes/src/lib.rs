@@ -67,6 +67,7 @@ pub mod focus;
 pub mod focus_assist;
 pub mod gamut_scope;
 pub mod gamut_scope_overlay;
+pub mod hardware_import;
 pub mod hdr;
 pub mod histogram;
 pub mod histogram_3d;
@@ -76,6 +77,7 @@ pub mod incremental_update;
 pub mod lissajous;
 pub mod loudness_scope;
 pub mod luma_parade;
+pub mod measurement;
 pub mod motion_vector_scope;
 pub mod noise_floor_scope;
 pub mod overlay;
@@ -94,6 +96,7 @@ pub mod scope_recording;
 pub mod scope_resolution;
 pub mod scope_snapshot;
 pub mod scope_snapshot_store;
+pub mod shot_match;
 pub mod signal_stats;
 pub mod simd_convert;
 pub mod stats;
@@ -107,10 +110,19 @@ pub mod zebra;
 use oximedia_core::OxiResult;
 
 pub use color_matrix::{ColorMatrix, SignalRange};
+pub use hardware_import::{
+    import_hardware_measurements, HardwareMeasurementImporter, HardwareScopeFormat,
+};
+pub use measurement::{
+    analyze_scope_measurements, DualRangeClipStats, GamutMeasurement, HdrNitsSummary,
+    HueDistribution, Measured, MeasurementConfig, MeasurementTransfer, ScopeMeasurementReport,
+    WhiteBalanceSummary,
+};
 pub use qc_summary::{
     analyze_colorist_qc, ChromaSummary, ColoristQcSummary, LumaDistribution, QcConfig,
     RgbZoneBalance, SkinToneSummary,
 };
+pub use shot_match::{compare_scope_measurements, ShotMatchReport};
 
 /// Type of video scope to generate.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -412,6 +424,33 @@ impl VideoScopes {
             width,
             height,
             &QcConfig::from_scope_config(&self.config),
+        )
+    }
+
+    /// Analyses a video frame and returns a reliability-aware measurement report.
+    ///
+    /// Uses [`ScopeConfig::color_matrix`] and legal-range thresholds, with SDR
+    /// transfer (nits unknown). Callers that need full-range, HDR, or a
+    /// different matrix should use [`analyze_scope_measurements`].
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the frame is too small or dimensions are zero.
+    pub fn analyze_measurements(
+        &self,
+        frame: &[u8],
+        width: u32,
+        height: u32,
+    ) -> OxiResult<ScopeMeasurementReport> {
+        analyze_scope_measurements(
+            frame,
+            width,
+            height,
+            &MeasurementConfig {
+                matrix: self.config.color_matrix,
+                range: SignalRange::Legal,
+                ..MeasurementConfig::default()
+            },
         )
     }
 
